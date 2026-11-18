@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `yarn typecheck`：只跑型別檢查 (`tsc`)
 - `yarn lint`：eslint，含禁止串接比較 (`a <= b <= c`) 的規則
 - `yarn test`：用 Vitest 跑測試
-  - `Calculator.test.ts` 涵蓋既有社宅調整的每個期間邊界，揭露期間表新增一列時要補對應案例
+  - `Calculator.test.ts` 涵蓋既有社宅調整與世大運社宅調整的每個期間邊界，揭露期間表新增一列時要補對應案例
   - `housingRows.test.ts` 檢查 `data.json` 每一列的年月格式、分類值與戶數
 - CI 依序跑 lint → test → build
 
