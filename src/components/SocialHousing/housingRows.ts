@@ -2,7 +2,7 @@ import data from "./data.json";
 
 // 官方揭露過的分類值。順序即畫面勾選框的順序。
 // 官方新增或改名分類時，housingRows.test.ts 會失敗，提醒同步更新這裡、colors.ts、
-// Descriptions 的格式異動說明與 Calculator 的分期修正 (見 docs/adr/0002)。
+// Descriptions 的格式異動說明與 legacyPeriods 的揭露期間表 (見 docs/adr/0002)。
 export const PROGRESSES = ["既有", "新完工", "興建中", "已決標待開工", "規劃中"] as const;
 export const REGIONS = ["臺北市", "新北市", "桃園市", "臺中市", "臺南市", "高雄市", "其他縣市"] as const;
 export const GOVERNMENTS = ["地方", "中央"] as const;

@@ -1,4 +1,5 @@
 import { GOVERNMENTS, PROGRESSES, REGIONS, type HousingRow } from "./housingRows";
+import { isLegacyRegion, legacyPeriodOf } from "./legacyPeriods";
 
 /** 圖表分組方式：總計a, 中央地方g, 主體s, 進度p */
 export type Category = "a" | "g" | "s" | "p";
@@ -23,84 +24,27 @@ const monthlyTotalCalculate = (data: readonly HousingRow[]): Record<string, numb
 };
 
 
-/* 進行既有社宅的調整
-  params:
-  - data: 原始資料
-  - gonnaAdjust: 是否進行 既有 社宅調整
-
-  既有社宅調整邏輯
-  此為特殊處理, 因 202303 ~ 202411 揭露了 既有
-  此期間以前, 通通不計入既有                          -> 將此既有加入歷史
-  此期間以後, 又將既有通通納入到新完工, 並重新命名為已完工 -> 將此分拆出來
-  202610 起, 官方再次將既有從新完工拆分揭露           -> 不調整
+/* 既有社宅調整
+  官方在不同期間揭露既有的方式不同，各期間怎麼補值記在 legacyPeriods.ts 的揭露期間表。
+  只調整 地方 的 既有 / 新完工，且只限有既有社宅的縣市。
 */
 const adjustLegacy = (data: readonly HousingRow[], gonnaAdjust: boolean): readonly HousingRow[] => {
   if (!gonnaAdjust) return data; // 不調整, 直接返回原始值
   const monthlyTotal = monthlyTotalCalculate(data);
 
-  const result: HousingRow[] = [];
-  for (const item of data) {
-    const month = monthOf(item);
-    if (monthlyTotal[item.t] === 0) { // 缺資料月份不處理，返回拷貝
-      result.push(item);
-    } else if (item.c !== "既有" && item.c !== "新完工") {  // 既有社宅的調整, 只會調整到 既有
-      result.push(item);
-    } else if (item.g !== "地方") {  // 只處理 地方 的社宅
-      result.push(item);
-    } else if (month >= 202303 && month <= 202411) {  // 只處理 202303 ~ 202411 的既有社宅
-      result.push(item);
-    } else if (month >= 202610) {  // 202610 起官方重新揭露 既有, 不需調整
-      result.push(item);
-    } else if (!isLegacyRegion(item.r)) {  // 只處理這四個縣市
-      result.push(item);
-    } else {  // 既有社宅調整
-      const v = item.v + adjustLegacyValue(month, item.c, item.r);
-      result.push({ ...item, v: v });
-    }
-  }
-  return result;
-}
+  return data.map(item => {
+    if (monthlyTotal[item.t] === 0) return item; // 缺資料月份不處理
+    if (item.g !== "地方" || !isLegacyRegion(item.r)) return item;
 
+    const period = legacyPeriodOf(monthOf(item));
+    if (period.source === "官方揭露") return item;
 
-/** 有既有社宅的縣市 */
-const LEGACY_REGIONS = ["臺北市", "新北市", "高雄市", "其他縣市"] as const;
-type LegacyRegion = (typeof LEGACY_REGIONS)[number];
-
-const isLegacyRegion = (region: string): region is LegacyRegion =>
-  (LEGACY_REGIONS as readonly string[]).includes(region);
-
-
-/* 既有社宅實際調整值
-  t: 隨著時間經過, 既有社宅可能會減少. 留意社宅僅些漏 202303 ~ 202411
-  r: 只有地方 有既有社宅
-  g: 只有 臺北市 / 新北市 / 高雄市 / 其他縣市 有既有社宅
-  c: 只有 既有 / 新完工 需要做調整異動
-*/
-const adjustLegacyValue = (
-  month: number,
-  progress: "既有" | "新完工",
-  region: LegacyRegion
-): number => {
-  let newVal: Record<LegacyRegion, number>;
-
-  if (month < 202303) {
-    newVal = { "臺北市": 5592, "新北市": 418, "高雄市": 241, "其他縣市": 6 }
-  } else if (month >= 202412 && month <= 202505) {
-    newVal = { "臺北市": 5508, "新北市": 453, "高雄市": 241, "其他縣市": 6 }
-  } else if (month >= 202506) {
-    newVal = { "臺北市": 5506, "新北市": 445, "高雄市": 241, "其他縣市": 6 }
-  } else {
-    throw new Error(`既有社宅調整不適用於 ${month}`);  // 202303 ~ 202411 已在 adjustLegacy 排除
-  }
-
-  if (progress === "既有") {
-    return newVal[region];
-  } else if (month <= 202302) {
-    return 0;  // 202302(含) 以前, 新完工社宅不需做調整
-  } else {
-    return -newVal[region];  // 202412(含) 以後, 新完工社宅已內含既有, 需扣除
-  }
-}
+    const count = period.counts[item.r];
+    if (item.c === "既有") return { ...item, v: item.v + count };
+    if (item.c === "新完工" && period.finishedIncludesLegacy) return { ...item, v: item.v - count };
+    return item;
+  });
+};
 
 
 /* 世大運社宅調整邏輯

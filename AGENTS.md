@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `yarn typecheck`：只跑型別檢查 (`tsc`)
 - `yarn lint`：eslint，含禁止串接比較 (`a <= b <= c`) 的規則
 - `yarn test`：用 Vitest 跑測試
-  - `Calculator.test.ts` 涵蓋既有社宅調整的每個期間邊界，新增邊界時要補對應案例
+  - `Calculator.test.ts` 涵蓋既有社宅調整的每個期間邊界，揭露期間表新增一列時要補對應案例
   - `housingRows.test.ts` 檢查 `data.json` 每一列的年月格式、分類值與戶數
 - CI 依序跑 lint → test → build
 
@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `housingRows.ts`：進度、地區、中央/地方的固定清單與 `data.json` 的型別。官方出現新分類時 `housingRows.test.ts` 會失敗：把新分類加進這裡的清單後，`colors.ts` 缺顏色會無法通過型別檢查；另外要處理下方「格式異動」提到的說明與分期修正
 - `Calculator.ts`：`aggregateData` 會先做兩個可選的資料修正，再依「合計 / 中央地方 / 地區 / 進度」分組：
   - `adjUniversiade2017`：把林口世大運社宅從新北市改算到臺北市
-  - `adjustLegacy`：補上「既有」社宅的戶數。官方在不同期間的揭露方式不同，所以按年月分段處理，部分期間用寫死的數字補
+  - `adjustLegacy`：補上「既有」社宅的戶數。各期間的既有從哪來、補多少，記在 `legacyPeriods.ts` 的揭露期間表
 - `colors.ts`：各分類的顏色與顯示名稱，長條與勾選框的順序直接沿用 `housingRows.ts` 的清單
 - `SocialHousing.tsx`：畫面狀態與勾選框
 - `Descriptions.tsx`：資料說明頁，記錄歷次官方格式異動。表格內容來自 `dataSources.ts`
@@ -45,7 +45,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 官方 PDF 格式常常改，例如進度分類合併或拆分、既有社宅改併入或拆出新完工。遇到格式異動時：
 - 在 `Descriptions.tsx` 補一條說明
-- 檢查 `Calculator.ts` 的分段修正需不需要加新的年月邊界
+- 既有的揭露方式改變時，在 `legacyPeriods.ts` 的揭露期間表最後加一列
 
 ## Agent skills
 
