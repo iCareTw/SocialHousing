@@ -4,6 +4,7 @@
 
 | 西元   | 本地備份                               | 原始資料來源                                                                                                    |
 |--------|----------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| 202611 | [11511](./pdf_SocialHousing/11511.pdf) | https://pip.moi.gov.tw/Upload/File/SocialHousing/(上網版)1151130-社會住宅興辦案件執行情形彙整表.pdf        |
 | 202610 | [11510](./pdf_SocialHousing/11510.pdf) | https://pip.moi.gov.tw/Upload/File/SocialHousing/1151031-社會住宅興辦案件執行情形彙整表.pdf        |
 | 202609 | [11509](./pdf_SocialHousing/11509.pdf) | https://pip.moi.gov.tw/Upload/File/SocialHousing/1150930-社會住宅興辦案件執行情形彙整表.pdf        |
 | 202608 | [11508](./pdf_SocialHousing/11508.pdf) | https://pip.moi.gov.tw/Upload/File/SocialHousing/1150831-社會住宅興辦案件執行情形彙整表.pdf        |

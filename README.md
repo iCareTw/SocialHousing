@@ -2,7 +2,7 @@
 
 Github Page: https://icaretw.github.io/SocialHousing/
 
-最近一次資料更新: 2026/11/15 22:00
+最近一次資料更新: 2026/12/05 16:50
 
 # 台灣社會住宅資料視覺化專案
 
